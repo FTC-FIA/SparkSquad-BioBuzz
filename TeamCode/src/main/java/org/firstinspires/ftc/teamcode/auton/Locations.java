@@ -33,7 +33,7 @@ public interface Locations {
     public static final double GARDEN_START_HEADING_270 = -90;
 
     public static final double GARDEN_END_X_270 = 62.3;
-    public static final double GARDEN_END_Y_270 = -61.7;
+    public static final double GARDEN_END_Y_270 = -62.2;
     public static final double GARDEN_END_HEADING_270 = -90;
 
     public static final double PASS_START_X = 57;
@@ -71,5 +71,12 @@ public interface Locations {
     public static final double PARK_RIGHT_END_X = -24;
     public static final double PARK_RIGHT_END_Y = -59.6;
     public static final double PARK_RIGHT_END_HEADING = 0;
+
+    public static final double GARDEN_STRAFE_X = 57;
+    public static final double GARDEN_STRAFE_Y = -62.7;
+    public static final double GARDEN_STRAFE_H = -90;
+
+
+
 
 }
