@@ -56,7 +56,7 @@ public interface Locations {
     public static final double LEFT_FLOWER_START_Y = -28.0;
     public static final double LEFT_FLOWER_START_HEADING = 180;
 
-    public static final double LEFT_FLOWER_END_X = -58.0;
+    public static final double LEFT_FLOWER_END_X = -58;
     public static final double LEFT_FLOWER_END_Y = -28;
     public static final double LEFT_FLOWER_END_HEADING = 180;
 
@@ -64,8 +64,12 @@ public interface Locations {
     public static final double PARK_LEFT_Y = -59;
     public static final double PARK_LEFT_HEADING = 90;
 
-    public static final double PARK_RIGHT_X = -24;
-    public static final double PARK_RIGHT_Y = -59.6;
-    public static final double PARK_RIGHT_HEADING = 0;
+    public static final double PARK_RIGHT_START_X = -24;
+    public static final double PARK_RIGHT_START_Y = -50.0;
+    public static final double PARK_RIGHT_START_HEADING = 0;
+
+    public static final double PARK_RIGHT_END_X = -24;
+    public static final double PARK_RIGHT_END_Y = -59.6;
+    public static final double PARK_RIGHT_END_HEADING = 0;
 
 }
