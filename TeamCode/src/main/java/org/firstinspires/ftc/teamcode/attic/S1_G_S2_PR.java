@@ -102,7 +102,7 @@ public class S1_G_S2_PR extends GreenBotBaseOpMode implements Locations {
         }
 
         // park
-        drive.driveTo(PARK_RIGHT_X, PARK_RIGHT_Y, PARK_RIGHT_HEADING, FAST_DRIVE_POWER);
+        drive.driveTo(PARK_RIGHT_END_X, PARK_RIGHT_END_Y, PARK_RIGHT_END_HEADING, FAST_DRIVE_POWER);
 
         // Leave the turret facing straight forward: TeleOp zeroes the turret wherever it is.
         turnTurretTo(0, TURRET_TURN_TIMEOUT);
