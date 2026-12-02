@@ -18,7 +18,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
 
     private final double INTAKE_POWER = 1.0;
     private final double FEEDER_POWER = 1.0;
-    private final double FEEDER_MIN_POWER = 0.3;
+    private final double FEEDER_MIN_POWER = 0.1;
 
     private final double DEFAULT_SPEED_FACTOR = 0.75;
     private final double SPEED_INCREMENT = 0.05;
@@ -188,6 +188,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
                 launcher.showStatus();
                 aimer.showStatus();
                 drive.showPose();
+                telemetry.addData("Feeder power", feeder.getPower());
                 telemetry.addData("Drive speed", speedFactor);
             }
             telemetry.update();
