@@ -24,89 +24,139 @@
 package org.firstinspires.ftc.teamcode.test;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.base.GreenBotBaseOpMode;
+import org.firstinspires.ftc.teamcode.robot.FeederIntake;
+import org.firstinspires.ftc.teamcode.robot.Launcher;
 
+/**
+ * Tries out FeederIntake and tunes its pulsing live.
+ *
+ *   (nothing held)  HOLD, launcher off
+ *   Right bumper    SHOOT (hold): launcher spins up; the feeder holds until it's at speed
+ *   B               EJECT (hold)
+ *   X               pause / resume (OFF)
+ *   D-pad up/down   pick a setting
+ *   D-pad L/R       change it
+ *
+ * Changes are made to FeederIntake's settings themselves, so TeleOp and the autons use them too
+ * -- but only until the Robot Controller app restarts. Copy values that work into
+ * FeederIntake.java.
+ */
 @TeleOp(name = "Feeder + Intake Test", group = "Test")
 public class FeederIntakeTest extends GreenBotBaseOpMode {
 
-    private static final double FEEDER_HIGH_POWER = 1.0;
-    private static final double FEEDER_LOW_POWER_START = 0.3;
-    private static final double FEEDER_LOW_POWER_INCREMENT = 0.05;
-    private static double feederLowPower = FEEDER_LOW_POWER_START;
-    private static double feederPower = feederLowPower;
-    private static boolean feederReversed = false;
+    private static final String[] NAMES = {
+            "HOLD_FEEDER_FWD_PULSE",
+            "HOLD_FEEDER_REV_PULSE",
+            "HOLD_FEEDER_POWER",
+            "SHOOT_FEEDER_FWD_PULSE",
+            "SHOOT_FEEDER_REV_PULSE",
+            "SHOOT_FEEDER_POWER",
+            "INTAKE_ON_PULSE",
+            "INTAKE_OFF_PULSE",
+            "INTAKE_PHASE_OFFSET",
+    };
+    private static final double STEP = 0.05;   // seconds for times, power for powers
 
-    private static final double PULSE_DURATION_START = 0.5;
-    private static final double PULSE_DURATION_INCREMENT = 0.1;
-    private static double pulseDuration = PULSE_DURATION_START;
-
-    private static final double INTAKE_POWER = 1.0;
-
-    private static final double LAUNCHER_VELOCITY = 1140;
-    private static boolean launcherOn = false;
-
-    private boolean intakeOn = true;
-    private boolean intakeReversed = false;
-
-    private ElapsedTime feederPulseTimer = new ElapsedTime();
-    private ElapsedTime intakePulseTimer = new ElapsedTime();
+    private int selected = 0;
+    private boolean paused = false;
 
     @Override
     public void runOpMode() {
-
         config();
+
+        while (opModeInInit()) {
+            showSettings();
+            telemetry.update();
+        }
 
         waitForStart();
 
         while (opModeIsActive()) {
 
-            launcher.setTargetVelocity(LAUNCHER_VELOCITY);
-
-            if (gamepad1.dpadRightWasPressed()) {
-                feederLowPower += FEEDER_LOW_POWER_INCREMENT;
-            }
-            if (gamepad1.dpadLeftWasPressed()) {
-                feederLowPower -= FEEDER_LOW_POWER_INCREMENT;
-            }
-            feederLowPower = Math.min(1.0, Math.max(0.0, feederLowPower));
-
+            // pick and change a setting
             if (gamepad1.dpadUpWasPressed()) {
-                pulseDuration += PULSE_DURATION_INCREMENT;
+                selected = (selected + NAMES.length - 1) % NAMES.length;
             }
             if (gamepad1.dpadDownWasPressed()) {
-                pulseDuration -= PULSE_DURATION_INCREMENT;
+                selected = (selected + 1) % NAMES.length;
             }
-            pulseDuration = Math.max(0.1, pulseDuration);
-
-            if (gamepad1.right_bumper) { // SHOOT MODE
-                feederPower = launcher.isAtSpeed() ? FEEDER_HIGH_POWER : feederLowPower;
-                telemetry.addData("Mode", "SHOOT");
-            } else { // INTAKE MODE
-                launcher.setTargetVelocity(0.0);
-                feederPower = feederLowPower;
-                telemetry.addData("Mode", "INTAKE");
+            if (gamepad1.dpadRightWasPressed()) {
+                set(selected, get(selected) + STEP);
+            }
+            if (gamepad1.dpadLeftWasPressed()) {
+                set(selected, get(selected) - STEP);
             }
 
-            if (feederPulseTimer.seconds() > pulseDuration) {
-                feederReversed = !feederReversed;
-                feederPulseTimer.reset();
+            // pick the mode
+            if (gamepad1.xWasPressed()) {
+                paused = !paused;
             }
-
-            if (intakeOn && (intakePulseTimer.seconds() > pulseDuration * 17 / 13) ||
-                    !intakeOn && (intakePulseTimer.seconds() > pulseDuration / 7)) {
-                intakeOn = !intakeOn;
-                intakePulseTimer.reset();
+            if (paused) {
+                launcher.stop();
+                feederIntake.stop();
+            } else if (gamepad1.b) {
+                launcher.stop();
+                feederIntake.eject();
+            } else if (gamepad1.right_bumper) {
+                launcher.setTargetVelocity(Launcher.SHOOT_VELOCITY);
+                feederIntake.shoot();
+            } else {
+                launcher.stop();
+                feederIntake.hold();
             }
+            feederIntake.update();
+            updateLights();
 
-            feeder.setPower(feederReversed ? -feederPower : feederPower);
-            intake.setPower(intakeOn ? INTAKE_POWER : 0.0);
-
-            telemetry.addData("Feeder power", feederPower);
-            telemetry.addData("Pulse duration", pulseDuration);
-            telemetry.addData("Launcher Velocity", launcher.getVelocity());
+            feederIntake.showStatus();
+            launcher.showStatus();
+            showSettings();
             telemetry.update();
+        }
+
+        feederIntake.stop();
+        launcher.stop();
+    }
+
+    private void showSettings() {
+        telemetry.addLine("RB = SHOOT (hold)   B = EJECT (hold)   X = pause");
+        telemetry.addLine("D-pad up/down = pick, L/R = change");
+        for (int i = 0; i < NAMES.length; i++) {
+            telemetry.addData((i == selected ? "> " : "   ") + NAMES[i], "%.2f", get(i));
+        }
+        telemetry.addLine("INTAKE_PHASE_OFFSET takes effect when the mode changes.");
+        telemetry.addLine("Copy good values into FeederIntake.java -- they reset on app restart.");
+    }
+
+    private double get(int i) {
+        switch (i) {
+            case 0: return FeederIntake.HOLD_FEEDER_FWD_PULSE;
+            case 1: return FeederIntake.HOLD_FEEDER_REV_PULSE;
+            case 2: return FeederIntake.HOLD_FEEDER_POWER;
+            case 3: return FeederIntake.SHOOT_FEEDER_FWD_PULSE;
+            case 4: return FeederIntake.SHOOT_FEEDER_REV_PULSE;
+            case 5: return FeederIntake.SHOOT_FEEDER_POWER;
+            case 6: return FeederIntake.INTAKE_ON_PULSE;
+            case 7: return FeederIntake.INTAKE_OFF_PULSE;
+            default: return FeederIntake.INTAKE_PHASE_OFFSET;
+        }
+    }
+
+    /** Times can't go below 0; powers stay between 0 and 1. Rounded so 0.05 steps stay clean. */
+    private void set(int i, double value) {
+        value = Math.round(value * 100) / 100.0;
+        value = Math.max(0.0, value);
+        switch (i) {
+            case 0: FeederIntake.HOLD_FEEDER_FWD_PULSE = value; break;
+            case 1: FeederIntake.HOLD_FEEDER_REV_PULSE = value; break;
+            case 2: FeederIntake.HOLD_FEEDER_POWER = Math.min(1.0, value); break;
+            case 3: FeederIntake.SHOOT_FEEDER_FWD_PULSE = value; break;
+            case 4: FeederIntake.SHOOT_FEEDER_REV_PULSE = value; break;
+            case 5: FeederIntake.SHOOT_FEEDER_POWER = Math.min(1.0, value); break;
+            case 6: FeederIntake.INTAKE_ON_PULSE = value; break;
+            case 7: FeederIntake.INTAKE_OFF_PULSE = value; break;
+            default: FeederIntake.INTAKE_PHASE_OFFSET = value; break;
         }
     }
 }

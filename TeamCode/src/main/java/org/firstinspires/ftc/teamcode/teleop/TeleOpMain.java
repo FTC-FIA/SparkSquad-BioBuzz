@@ -16,10 +16,6 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
 
     private final double LAUNCHER_VELOCITY_STEP = 10;
 
-    private final double INTAKE_POWER = 1.0;
-    private final double FEEDER_POWER = 1.0;
-    private final double FEEDER_MIN_POWER = 0.1;
-
     private final double DEFAULT_SPEED_FACTOR = 0.75;
     private final double SPEED_INCREMENT = 0.05;
     private final double MIN_SPEED_FACTOR = 0.2;   // lowest d-pad speed, so the robot can't get stuck at 0
@@ -30,9 +26,11 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
     private final double TURRET_ALIGN_POWER = 0.15;     // slower d-pad nudge while holding Guide
     private final double TURRET_ZERO_HOLD_TIME = 0.5;   // s Guide must be held before release zeroes
 
-    private boolean intakeOn = true;
+    // What driver 1 asked the feeder and intake to do (see "set feeder/intake mode" below).
+    private boolean intakeOn = true;           // driver 1 L bumper: HOLD on/off
+    private boolean ejecting = false;          // driver 1 R bumper: EJECT on/off
+
     private boolean wasOnTarget = false;
-    private boolean intakeReversed = false;
     private boolean aligningTurret = false;            // driver 2 is holding Guide
     private final ElapsedTime alignTimer = new ElapsedTime();
 
@@ -57,7 +55,6 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
         wedgeServo.setPosition(WEDGE_UP);
         aimer.start();
         launcher.setTargetVelocity(Launcher.SHOOT_VELOCITY);
-        feeder.setPower(FEEDER_MIN_POWER);
 
         while (opModeIsActive()) {
             /////////////////////////
@@ -87,12 +84,8 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
                 intakeOn = !intakeOn;
             }
             if (gamepad1.rightBumperWasPressed()) {
-                intakeReversed = !intakeReversed;
+                ejecting = !ejecting;
             }
-            double intakePower;
-            intakePower = intakeOn ? INTAKE_POWER : 0.0;
-            intakePower = intakeReversed ? -intakePower : intakePower;
-            intake.setPower(intakePower);
 
             /////////////////////////
             // handle wedge - driver 1
@@ -105,15 +98,22 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             }
 
             /////////////////////////
-            // handle feeder - driver 2
+            // set feeder/intake mode
+            // Driver 2 holds L bumper to SHOOT; letting go goes back to what driver 1 picked
+            // (HOLD, or OFF if driver 1 turned the intake off). Driver 1's EJECT beats SHOOT.
+            // FeederIntake does the pulsing; it only restarts its pattern when the mode actually
+            // changes, so it's fine to set it every loop.
             /////////////////////////
-            if (gamepad2.leftBumperWasPressed()) {
-                feeder.setPower(FEEDER_POWER);
-            } else if (gamepad2.rightBumperWasPressed()) {
-                feeder.setPower(-FEEDER_POWER);
-            } else if (gamepad2.aWasPressed()){
-                feeder.setPower(FEEDER_MIN_POWER);
+            if (ejecting) {
+                feederIntake.eject();
+            } else if (gamepad2.left_bumper) {
+                feederIntake.shoot();    // feeder holds by itself until the launcher is at speed
+            } else if (intakeOn) {
+                feederIntake.hold();
+            } else {
+                feederIntake.stop();
             }
+            feederIntake.update();
 
             /////////////////////////
             // handle turret - driver 2
@@ -188,7 +188,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
                 launcher.showStatus();
                 aimer.showStatus();
                 drive.showPose();
-                telemetry.addData("Feeder power", feeder.getPower());
+                feederIntake.showStatus();
                 telemetry.addData("Drive speed", speedFactor);
             }
             telemetry.update();
@@ -197,6 +197,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
         drive.stopDriving();
         aimer.stop();
         launcher.stop();
+        feederIntake.stop();
     }
 
     private void helpMenu() {
@@ -205,8 +206,8 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
 
         telemetry.addData("DRIVER 1", "Controls");
         telemetry.addData("Sticks", "Standard Mecanum");
-        telemetry.addData("L Bumper", "Intake ON/OFF (Toggle)");
-        telemetry.addData("R Bumper", "Intake Reverse (Toggle)");
+        telemetry.addData("L Bumper", "Intake + Hold ON/OFF (Toggle)");
+        telemetry.addData("R Bumper", "Eject ON/OFF (Toggle)");
         telemetry.addData("DPad Up/Down", "Wedge Up/Down");
         telemetry.addData("DPad L/R", "Drive Speed -/+");
         telemetry.addData("", "");
@@ -215,9 +216,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
         telemetry.addData("Y (Hold)", "Turret Auto-Aim");
         telemetry.addData("DPad L/R", "Turret L/R");
         telemetry.addData("Guide (Hold)", "Turret zero: DPad L/R to face fwd, release");
-        telemetry.addData("L Bumper", "Feeder SHOOT (Keep On)");
-        telemetry.addData("R Bumper", "Feeder REVERSE (Keep On)");
-        telemetry.addData("A", "Feeder OFF");
+        telemetry.addData("L Bumper (Hold)", "SHOOT");
         telemetry.addData("DPad Up/Down", "Launcher +/-10");
     }
 }

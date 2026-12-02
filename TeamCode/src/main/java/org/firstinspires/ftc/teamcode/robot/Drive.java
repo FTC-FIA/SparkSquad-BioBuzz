@@ -34,6 +34,9 @@ public class Drive {
      */
     private boolean usePid = false;
 
+    // Runs once every driveTo() loop (see setWhileDriving()); null = nothing.
+    private Runnable whileDriving = null;
+
     // PID gains. Starting guesses -- tune on the robot. Public static so they are easy to tweak
     // from a test OpMode (or FTC Dashboard, if you add it).
     public static double KP_DRIVE = 0.04;    // power per inch of distance (0.4 at 10")
@@ -120,6 +123,7 @@ public class Drive {
         while (timer.seconds() < timeout && !Thread.currentThread().isInterrupted()) {
 
             pinpoint.update();                      // nothing updates until you call this
+            if (whileDriving != null) whileDriving.run();
             Pose2D pose = pinpoint.getPosition();
             double x = pose.getX(DistanceUnit.INCH);
             double y = pose.getY(DistanceUnit.INCH);
@@ -311,6 +315,15 @@ public class Drive {
     }
 
     /** Choose how driveTo() controls power: true for PID, false for bang-bang. */
+    /**
+     * Something to run once every loop while driveTo() is moving, so other mechanisms keep
+     * working during a move -- e.g. setWhileDriving(feederIntake::update) keeps the feeder and
+     * intake pulsing. null = nothing.
+     */
+    public void setWhileDriving(Runnable task) {
+        whileDriving = task;
+    }
+
     public void setUsePid(boolean usePid) {
         this.usePid = usePid;
     }

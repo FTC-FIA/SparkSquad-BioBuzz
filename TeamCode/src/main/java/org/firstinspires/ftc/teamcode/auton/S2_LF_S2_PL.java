@@ -24,7 +24,6 @@ public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
 
     static final double FAST_DRIVE_POWER = 1.0;
     static final double SLOW_DRIVE_POWER = 0.3;
-    static final double INTAKE_POWER = 1.0;
 
     // Where to point the turret at SHOOT2 before auto-aiming, in ticks from straight forward.
     // 0 = straight forward; change it if the hive isn't in the Limelight's view from there.
@@ -34,6 +33,9 @@ public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
     static final double TIP_WAIT_TIMEOUT = 25.0;   // seconds to wait for the partner to tip the hive
     static final double AIM_TIMEOUT = 1.5;         // seconds
     static final double LAUNCHER_TIMEOUT = 2.0;    // seconds
+    // How long to run SHOOT pulsing (shootPulsing()). Same length as the old shoot() pattern;
+    // shorten it once you know how long a volley really takes.
+    static final double SHOOT_TIME = 5.25;        // seconds
 
     static final double ENOUGH_TIME_TO_SHOOT = 15.0;
 
@@ -79,13 +81,14 @@ public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
         boolean isAimed = aimFor(TIP_WAIT_TIMEOUT);
         if (isAimed) {
             sleep(1000);
-            shoot(LAUNCHER_TIMEOUT);
+            shootPulsing(SHOOT_TIME, LAUNCHER_TIMEOUT);
 
             // if there's time, go get more pollen and shoot
             if (timer.seconds() < ENOUGH_TIME_TO_SHOOT) {
 
-                // Harvest the left flower, intake running.
-                intake.setPower(INTAKE_POWER);
+                // Harvest the left flower: intake running, feeder holding what comes in. It
+                // keeps pulsing through the drives and the aim below until feederIntake.stop().
+                feederIntake.hold();
                 drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
                         FAST_DRIVE_POWER);
                 drive.showPose();
@@ -95,7 +98,7 @@ public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
                         SLOW_DRIVE_POWER);
                 drive.showPose();
 
-                sleep(1000);
+                pauseFor(1.0);   // not sleep(): that would freeze the pulsing
 
                 drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
                         FAST_DRIVE_POWER);
@@ -105,12 +108,13 @@ public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
                 // Back to SHOOT2. Keep the intake running on the way so balls finish coming in.
                 drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER);
                 drive.showPose();
-                intake.setPower(0);
 
                 // Only shoot if we can aim at the hive (same as the S1 auton's second shot).
+                // The feeder keeps holding while we aim.
                 if (aimFor(AIM_TIMEOUT)) {
-                    shoot(LAUNCHER_TIMEOUT);
+                    shootPulsing(SHOOT_TIME, LAUNCHER_TIMEOUT);
                 }
+                feederIntake.stop();
             }
         }
 

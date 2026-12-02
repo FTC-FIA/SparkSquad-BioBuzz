@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.robot.Aimer;
 import org.firstinspires.ftc.teamcode.robot.Drive;
+import org.firstinspires.ftc.teamcode.robot.FeederIntake;
 import org.firstinspires.ftc.teamcode.robot.IndicatorLight;
 import org.firstinspires.ftc.teamcode.robot.Launcher;
 
@@ -27,6 +28,7 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
     protected Drive drive;
     protected Aimer aimer;
     protected Launcher launcher;
+    protected FeederIntake feederIntake;
     protected IndicatorLight aimerLed, launcherLed;
 
     protected double WEDGE_START = 1.0;
@@ -86,6 +88,13 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
         // should count as 0 (call aimer.resetTurretEncoder()).
         aimer = new Aimer(turret, limelight, telemetry);
         launcher = new Launcher(launcherMotor, telemetry);
+
+        // Starts OFF, and while it's OFF it leaves the intake and feeder motors alone, so
+        // OpModes that set those motors directly keep working. Once it's in another mode, the
+        // helpers below and drive.driveTo() keep it pulsing; in your own loops call
+        // feederIntake.update() once per loop.
+        feederIntake = new FeederIntake(intake, feeder, launcher, telemetry);
+        drive.setWhileDriving(feederIntake::update);
     }
 
     /**
@@ -137,6 +146,7 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
         ElapsedTime timer = new ElapsedTime();
         while (opModeIsActive() && launcher.isRunning() && timer.seconds() < timeoutSeconds) {
             aimer.update();
+            feederIntake.update();
             updateLights();
             if (launcher.isAtSpeed()) return true;
             launcher.showStatus();
@@ -163,6 +173,7 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
 
         while (opModeIsActive() && timer.seconds() < timeoutSeconds) {
             aimer.update();
+            feederIntake.update();
             boolean onTarget = aimer.aim();
             updateLights();
             aimer.showStatus();
@@ -186,7 +197,8 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
 
     /**
      * For autons: wait for the launcher to get up to speed, then shoot: pulse the feeder
-     * forwards and backwards NUM_FEED_PULSES times with pulses of FEED_PULSE_MS milliseconds
+     * forwards and backwards NUM_FEED_PULSES times with pulses of FEED_PULSE_MS milliseconds.
+     * This sets the feeder directly; for FeederIntake's pulsing, use shootPulsing() instead.
      */
     protected void shoot(double launcherTimeoutSeconds) {
         waitForLauncher(launcherTimeoutSeconds);
@@ -196,6 +208,43 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
         }
         runFeeder(1.0, FEED_PULSE_MS);
         feeder.setPower(0);                // feeder off
+    }
+
+    /**
+     * For autons: shoot with FeederIntake's SHOOT pulsing instead of shoot()'s fixed pattern.
+     * Waits for the launcher (up to launcherTimeoutSeconds), then runs SHOOT for shootSeconds,
+     * keeping the LEDs and telemetry current. The feeder only pushes pollen while the launcher is
+     * at speed, so it pauses on its own while the flywheel recovers between shots. Afterwards
+     * FeederIntake goes back to the mode it was in before (OFF stops both motors).
+     */
+    protected void shootPulsing(double shootSeconds, double launcherTimeoutSeconds) {
+        FeederIntake.Mode before = feederIntake.getMode();
+        waitForLauncher(launcherTimeoutSeconds);
+        feederIntake.shoot();
+        ElapsedTime timer = new ElapsedTime();
+        while (opModeIsActive() && timer.seconds() < shootSeconds) {
+            aimer.update();
+            feederIntake.update();
+            updateLights();
+            feederIntake.showStatus();
+            launcher.showStatus();
+            telemetry.update();
+        }
+        feederIntake.setMode(before);
+    }
+
+    /**
+     * For autons: use instead of sleep() while FeederIntake is running. Waits this many seconds
+     * but keeps the feeder and intake pulsing (sleep() would freeze them mid-pulse).
+     */
+    protected void pauseFor(double seconds) {
+        ElapsedTime timer = new ElapsedTime();
+        while (opModeIsActive() && timer.seconds() < seconds) {
+            feederIntake.update();
+            updateLights();
+            feederIntake.showStatus();
+            telemetry.update();
+        }
     }
 
     /** Run the feeder at this power for this long, keeping the LEDs and telemetry current. */
@@ -223,6 +272,7 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
 
         while (opModeIsActive() && timer.seconds() < timeoutSeconds) {
             aimer.update();
+            feederIntake.update();
             there = aimer.turnTurretTo(targetTicks);
             updateLights();
             aimer.showStatus();

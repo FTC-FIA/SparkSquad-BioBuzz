@@ -20,7 +20,6 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
 
     static final double FAST_DRIVE_POWER = 1.0;
     static final double SLOW_DRIVE_POWER = 0.3;
-    static final double INTAKE_POWER = 1.0;
 
     // Where to point the turret at SHOOT1 before auto-aiming, in ticks from straight forward.
     // 0 = straight forward; change it if the hive isn't in the Limelight's view from there.
@@ -29,6 +28,9 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
     static final double TURRET_TURN_TIMEOUT = 1.5; // seconds
     static final double AIM_TIMEOUT = 1.5;        // seconds
     static final double LAUNCHER_TIMEOUT = 2.0;   // seconds
+    // How long to run SHOOT pulsing (shootPulsing()). Same length as the old shoot() pattern;
+    // shorten it once you know how long a volley really takes.
+    static final double SHOOT_TIME = 5.25;        // seconds
 
     @Override
     public void runOpMode() {
@@ -66,10 +68,11 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
 
         // Shoot even if aiming fails: the turret is probably close enough.
         aimFor(AIM_TIMEOUT);
-        shoot(LAUNCHER_TIMEOUT);
+        shootPulsing(SHOOT_TIME, LAUNCHER_TIMEOUT);
 
-        // get ready to scoop, intake running
-        intake.setPower(INTAKE_POWER);
+        // get ready to scoop: intake running, feeder holding what comes in. It keeps
+        // pulsing through the drives, aims and shots below until feederIntake.stop().
+        feederIntake.hold();
         drive.driveTo(GARDEN_START_X_270, GARDEN_START_Y_270, GARDEN_START_HEADING_270, FAST_DRIVE_POWER);
         drive.showPose();
 
@@ -88,7 +91,7 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
         drive.showPose();
 
         if (aimFor(1)) {
-            shoot(LAUNCHER_TIMEOUT);
+            shootPulsing(SHOOT_TIME, LAUNCHER_TIMEOUT);
 
             drive.driveTo(PASS_START_X, PASS_START_Y, PASS_START_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
             drive.showPose();
@@ -99,7 +102,7 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
             drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
             drive.showPose();
 
-            //shoot(LAUNCHER_TIMEOUT);
+            //shootPulsing(SHOOT_TIME, LAUNCHER_TIMEOUT);
 
             drive.driveTo(PARK_LEFT_X, PARK_LEFT_Y, PARK_LEFT_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
             drive.showPose();
@@ -116,12 +119,12 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
             drive.showPose();
 
             if (aimFor(AIM_TIMEOUT)) {
-                shoot(LAUNCHER_TIMEOUT);
+                shootPulsing(SHOOT_TIME, LAUNCHER_TIMEOUT);
             }
 
         }
 
-        intake.setPower(0);
+        feederIntake.stop();
 
         // park
         drive.driveTo(PARK_LEFT_X, PARK_LEFT_Y, PARK_LEFT_HEADING, FAST_DRIVE_POWER);
