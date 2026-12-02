@@ -18,6 +18,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
 
     private final double INTAKE_POWER = 1.0;
     private final double FEEDER_POWER = 1.0;
+    private final double FEEDER_MIN_POWER = 0.3;
 
     private final double DEFAULT_SPEED_FACTOR = 0.75;
     private final double SPEED_INCREMENT = 0.05;
@@ -56,6 +57,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
         wedgeServo.setPosition(WEDGE_UP);
         aimer.start();
         launcher.setTargetVelocity(Launcher.SHOOT_VELOCITY);
+        feeder.setPower(FEEDER_MIN_POWER);
 
         while (opModeIsActive()) {
             /////////////////////////
@@ -110,7 +112,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             } else if (gamepad2.rightBumperWasPressed()) {
                 feeder.setPower(-FEEDER_POWER);
             } else if (gamepad2.aWasPressed()){
-                feeder.setPower(0.0);
+                feeder.setPower(FEEDER_MIN_POWER);
             }
 
             /////////////////////////
