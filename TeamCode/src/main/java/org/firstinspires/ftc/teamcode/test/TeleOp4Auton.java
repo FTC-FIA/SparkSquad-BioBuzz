@@ -8,7 +8,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.base.GreenBotBaseOpMode;
 import org.firstinspires.ftc.teamcode.robot.Launcher;
 
-@TeleOp(name = "TeleOp 4 Auton 1", group = "Main")
+@TeleOp(name = "TeleOp 4 Auton 1", group = "Test")
 public class TeleOp4Auton extends GreenBotBaseOpMode {
 
     static final double START_X = 63;

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.test;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -39,6 +40,7 @@ import java.util.Locale;
  * Gamepad 1:  D-pad up/down = pick a setting, left/right = change it,
  *             LB / RB = make the step 10x smaller / larger, A = run again (after START).
  */
+@Disabled
 @TeleOp(name = "Launcher PIDF Tuner", group = "Test")
 public class LauncherPIDFTuner extends GreenBotBaseOpMode {
 
