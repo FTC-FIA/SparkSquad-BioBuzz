@@ -24,19 +24,15 @@
 package org.firstinspires.ftc.teamcode.test;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.base.GreenBotBaseOpMode;
 
 @TeleOp(name = "FEEDERTEST", group = "Test")
 public class FEEDERTESTOOOOOYAH extends GreenBotBaseOpMode {
 
-    private static final double FEEDER_POWER_MIN = 0.3;
-    private static final double SPEED_INCREMENT = 0.1;
-    private static final double FEEDER_POWER_MAX = ;
-    private static double feederpowermin = FEEDER_POWER_MIN;
+    private static final double FEEDER_POWER_START = 0.3;
+    private static final double FEEDER_POWER_INCREMENT = 0.1;
+    private static double feederPower = FEEDER_POWER_START;
 
     private boolean intakeOn = true;
     private boolean intakeReversed = false;
@@ -48,19 +44,18 @@ public class FEEDERTESTOOOOOYAH extends GreenBotBaseOpMode {
     public void runOpMode() {
 
         config();
-        // Raw power instead of the hub's velocity control, so full power really is full power.
 
         waitForStart();
 
         while (opModeIsActive()) {
-            feeder.setPower(gamepad1.x ? feederpowermin : FEEDER_POWER_MIN);
 
             if (gamepad1.dpadRightWasPressed()) {
-                feederpowermin += SPEED_INCREMENT;
+                feederPower += FEEDER_POWER_INCREMENT;
             }
             if (gamepad1.dpadLeftWasPressed()) {
-                feederpowermin -= SPEED_INCREMENT;
+                feederPower -= FEEDER_POWER_INCREMENT;
             }
+            feeder.setPower(gamepad1.x ? feederPower : 0);
 
             if (gamepad1.leftBumperWasPressed()) {
                 intakeOn = !intakeOn;
