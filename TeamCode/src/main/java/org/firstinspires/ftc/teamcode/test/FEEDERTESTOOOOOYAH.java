@@ -35,7 +35,7 @@ public class FEEDERTESTOOOOOYAH extends GreenBotBaseOpMode {
 
     private static final double FEEDER_POWER_MIN = 0.3;
     private static final double SPEED_INCREMENT = 0.1;
-    private static final double FEEDER_POWER_MAX = 1;
+    private static final double FEEDER_POWER_MAX = ;
     private static double feederpowermin = FEEDER_POWER_MIN;
 
     private boolean intakeOn = true;
@@ -49,13 +49,11 @@ public class FEEDERTESTOOOOOYAH extends GreenBotBaseOpMode {
 
         config();
         // Raw power instead of the hub's velocity control, so full power really is full power.
-        launcherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
 
         waitForStart();
 
         while (opModeIsActive()) {
-            feeder.setPower(gamepad1.x ? FEEDER_POWER_MAX : FEEDER_POWER_MIN);
+            feeder.setPower(gamepad1.x ? feederpowermin : FEEDER_POWER_MIN);
 
             if (gamepad1.dpadRightWasPressed()) {
                 feederpowermin += SPEED_INCREMENT;
@@ -70,7 +68,12 @@ public class FEEDERTESTOOOOOYAH extends GreenBotBaseOpMode {
             if (gamepad1.rightBumperWasPressed()) {
                 intakeReversed = !intakeReversed;
             }
-
+            if (intakeOn) {
+                intake.setPower(0.8);
+            }
+            if (!intakeOn) {
+                intake.setPower(0);
+            }
 
         }
     }
