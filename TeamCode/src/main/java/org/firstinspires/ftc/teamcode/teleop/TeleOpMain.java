@@ -18,7 +18,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
 
     private final double INTAKE_POWER = 1.0;
     private final double FEEDER_POWER = 1.0;
-    private final double FEEDER_MIN_POWER = 0.1;
+    private final double FEEDER_MIN_POWER = 0.0;
 
     private final double DEFAULT_SPEED_FACTOR = 0.75;
     private final double SPEED_INCREMENT = 0.05;
@@ -94,6 +94,16 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             intakePower = intakeReversed ? -intakePower : intakePower;
             intake.setPower(intakePower);
 
+
+            /////////////////////////
+            // driver intake burst
+            /////////////////////////
+//            if (gamepad1.y) {
+//                feeder.setPower(FEEDER_POWER);
+//            } else {
+//                feeder.setPower(FEEDER_MIN_POWER);
+//            }
+
             /////////////////////////
             // handle wedge - driver 1
             /////////////////////////
@@ -107,11 +117,11 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             /////////////////////////
             // handle feeder - driver 2
             /////////////////////////
-            if (gamepad2.leftBumperWasPressed()) {
+            if (gamepad2.left_bumper || gamepad1.y) {
                 feeder.setPower(FEEDER_POWER);
-            } else if (gamepad2.rightBumperWasPressed()) {
+            } else if (gamepad2.right_bumper) {
                 feeder.setPower(-FEEDER_POWER);
-            } else if (gamepad2.aWasPressed()){
+            } else {
                 feeder.setPower(FEEDER_MIN_POWER);
             }
 

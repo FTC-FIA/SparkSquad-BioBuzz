@@ -67,6 +67,7 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
         frontLeft.setZeroPowerBehavior(BRAKE);
         backRight.setZeroPowerBehavior(BRAKE);
         backLeft.setZeroPowerBehavior(BRAKE);
+        feeder.setZeroPowerBehavior(BRAKE);
         pinpoint.setOffsets(-2.44, -6.56, DistanceUnit.INCH);
         pinpoint.setEncoderDirections(
                 GoBildaPinpointDriver.EncoderDirection.FORWARD,
@@ -192,7 +193,7 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
         waitForLauncher(launcherTimeoutSeconds);
         for (int i = 0; i < NUM_FEED_PULSES - 1; i++) {
             runFeeder(1.0, FEED_PULSE_MS);
-            runFeeder(-1.0, FEED_PULSE_MS / 2);
+            runFeeder(-1.0, FEED_PULSE_MS / 3);
         }
         runFeeder(1.0, FEED_PULSE_MS);
         feeder.setPower(0);                // feeder off

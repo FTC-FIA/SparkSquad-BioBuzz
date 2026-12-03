@@ -62,8 +62,6 @@ public class FeederIntakeTest extends GreenBotBaseOpMode {
 
         while (opModeIsActive()) {
 
-            launcher.setTargetVelocity(LAUNCHER_VELOCITY);
-
             if (gamepad1.dpadRightWasPressed()) {
                 feederLowPower += FEEDER_LOW_POWER_INCREMENT;
             }
@@ -72,40 +70,26 @@ public class FeederIntakeTest extends GreenBotBaseOpMode {
             }
             feederLowPower = Math.min(1.0, Math.max(0.0, feederLowPower));
 
-            if (gamepad1.dpadUpWasPressed()) {
-                pulseDuration += PULSE_DURATION_INCREMENT;
-            }
-            if (gamepad1.dpadDownWasPressed()) {
-                pulseDuration -= PULSE_DURATION_INCREMENT;
-            }
-            pulseDuration = Math.max(0.1, pulseDuration);
+            launcher.setTargetVelocity(gamepad1.left_bumper ? LAUNCHER_VELOCITY : 0.0);
+            feeder.setPower(gamepad1.b ? feederLowPower : 0.0);
+            feeder.setPower(gamepad1.y ? FEEDER_HIGH_POWER : 0.0);
 
-            if (gamepad1.right_bumper) { // SHOOT MODE
-                feederPower = launcher.isAtSpeed() ? FEEDER_HIGH_POWER : feederLowPower;
-                telemetry.addData("Mode", "SHOOT");
-            } else { // INTAKE MODE
-                launcher.setTargetVelocity(0.0);
-                feederPower = feederLowPower;
-                telemetry.addData("Mode", "INTAKE");
-            }
-
-            if (feederPulseTimer.seconds() > pulseDuration) {
-                feederReversed = !feederReversed;
-                feederPulseTimer.reset();
-            }
-
-            if (intakeOn && (intakePulseTimer.seconds() > pulseDuration * 17 / 13) ||
-                    !intakeOn && (intakePulseTimer.seconds() > pulseDuration / 7)) {
+            if (gamepad1.aWasPressed()) {
                 intakeOn = !intakeOn;
-                intakePulseTimer.reset();
             }
 
-            feeder.setPower(feederReversed ? -feederPower : feederPower);
-            intake.setPower(intakeOn ? INTAKE_POWER : 0.0);
+            intake.setPower(intakeOn ? 1.0 : 0.0);
 
-            telemetry.addData("Feeder power", feederPower);
-            telemetry.addData("Pulse duration", pulseDuration);
+            telemetry.addData("Feeder low", "HOLD B");
+            telemetry.addData("Feeder high", "HOLD Y");
+            telemetry.addData("Shooter on", "HOLD Left Bumper");
+            telemetry.addData("Intake toggle", "TAP Ar");
+
+            telemetry.addData("Feeder low power setting", feederLowPower);
+            telemetry.addData("Feeder power", feeder.getPower());
             telemetry.addData("Launcher Velocity", launcher.getVelocity());
+            telemetry.addData("Intake on", intakeOn);
+            telemetry.addData("Intake power", intake.getPower());
             telemetry.update();
         }
     }
