@@ -126,6 +126,19 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             }
 
             /////////////////////////
+            // jam protection - intake and feeder
+            // Backs a motor out if it stalls. If it keeps stalling, it gives up and leaves that
+            // motor off until the driver turns it off and on again.
+            /////////////////////////
+            updateMechanisms();
+            if (intake.isJammed()) {
+                telemetry.addLine("INTAKE JAMMED - clear it, then L bumper off and on to retry");
+            }
+            if (feeder.isJammed()) {
+                telemetry.addLine("FEEDER JAMMED - clear it, then let go of the button to retry");
+            }
+
+            /////////////////////////
             // handle turret - driver 2
             // D-pad L/R nudges (within the soft limits) and overrides auto-aim.
             // Hold Y to auto-aim at the hive.
@@ -198,7 +211,6 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
                 launcher.showStatus();
                 aimer.showStatus();
                 drive.showPose();
-                telemetry.addData("Feeder power", feeder.getPower());
                 telemetry.addData("Drive speed", speedFactor);
             }
             telemetry.update();

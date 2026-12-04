@@ -94,7 +94,7 @@ public class S2_LF_S2_PR extends GreenBotBaseOpMode implements Locations {
                         SLOW_DRIVE_POWER);
                 drive.showPose();
 
-                sleep(1000);
+                pauseFor(1.0);   // not sleep(): sleep() would pause the intake's jam protection
 
                 drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
                         FAST_DRIVE_POWER);

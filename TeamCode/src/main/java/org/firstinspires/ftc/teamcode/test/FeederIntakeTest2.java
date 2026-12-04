@@ -103,12 +103,13 @@ public class FeederIntakeTest2 extends GreenBotBaseOpMode {
             intake.setPower(intakeOn ? INTAKE_POWER : 0.0);
 
             telemetry.addData("Feeder low power setting", feederLowPower);
-            telemetry.addData("Feeder power", feeder.getPower());
+            telemetry.addData("Feeder power", feederMotor.getPower());
             telemetry.addData("Feeder reversed", feederReversed);
             telemetry.addData("Intake on", intakeOn);
-            telemetry.addData("Intake current alert", intake.isOverCurrent());
-            telemetry.addData("Intake current level", intake.getCurrent(CurrentUnit.MILLIAMPS));
-            telemetry.addData("Intake current alert threshold", intake.getCurrentAlert(CurrentUnit.MILLIAMPS));
+            telemetry.addData("Intake current alert", intakeMotor.isOverCurrent());
+            telemetry.addData("Intake current level", intakeMotor.getCurrent(CurrentUnit.MILLIAMPS));
+            telemetry.addData("Intake current alert threshold", intakeMotor.getCurrentAlert(CurrentUnit.MILLIAMPS));
+            telemetry.addData("Feeder current level", feederMotor.getCurrent(CurrentUnit.MILLIAMPS));
             telemetry.addData("Launcher Velocity", launcher.getVelocity());
             telemetry.update();
         }

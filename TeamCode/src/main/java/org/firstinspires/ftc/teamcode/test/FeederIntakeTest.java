@@ -86,10 +86,10 @@ public class FeederIntakeTest extends GreenBotBaseOpMode {
             telemetry.addData("Intake toggle", "TAP Ar");
 
             telemetry.addData("Feeder low power setting", feederLowPower);
-            telemetry.addData("Feeder power", feeder.getPower());
+            telemetry.addData("Feeder power", feederMotor.getPower());
             telemetry.addData("Launcher Velocity", launcher.getVelocity());
             telemetry.addData("Intake on", intakeOn);
-            telemetry.addData("Intake power", intake.getPower());
+            telemetry.addData("Intake power", intakeMotor.getPower());
             telemetry.update();
         }
     }
