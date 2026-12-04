@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.test;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
@@ -21,6 +22,7 @@ import java.util.ArrayDeque;
  * Place the robot at the Auton1 start before INIT: odometry starts there.
  * Load balls by hand (no intake). Line the turret up facing straight forward before INIT.
  */
+@Disabled
 @TeleOp(name = "Launcher Calibration", group = "Test")
 public class LauncherCalibration extends GreenBotBaseOpMode {
 

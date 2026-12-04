@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.test;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.base.GreenBotBaseOpMode;
@@ -18,6 +19,8 @@ import org.firstinspires.ftc.teamcode.robot.Aimer;
  *
  * Tuning values (gains, soft limits, tag IDs) are in Aimer.
  */
+
+@Disabled
 @TeleOp(name = "Limelight Test Green", group = "Test")
 public class  LimelightTestGreen extends GreenBotBaseOpMode {
 

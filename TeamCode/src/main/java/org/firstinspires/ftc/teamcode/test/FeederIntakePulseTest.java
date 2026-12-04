@@ -23,11 +23,12 @@
 
 package org.firstinspires.ftc.teamcode.test;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.base.GreenBotBaseOpMode;
-
+@Disabled
 @TeleOp(name = "Feeder + Intake Pulse Test", group = "Test")
 public class FeederIntakePulseTest extends GreenBotBaseOpMode {
 
