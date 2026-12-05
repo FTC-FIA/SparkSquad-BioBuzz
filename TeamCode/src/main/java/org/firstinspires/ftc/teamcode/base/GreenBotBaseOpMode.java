@@ -38,8 +38,8 @@ public abstract class GreenBotBaseOpMode extends LinearOpMode {
     protected IndicatorLight aimerLed, launcherLed;
 
     protected double WEDGE_START = 1.0;
-    protected double WEDGE_UP = 0.95;
-    protected double WEDGE_DOWN = 0.5;
+    protected double WEDGE_UP = 0.75;
+    protected double WEDGE_DOWN = 0.3;
 
     // Feeder pattern for shooting in auton (see shoot()): run, back up briefly, run again.
     protected static final long FEED_PULSE_MS = 750;

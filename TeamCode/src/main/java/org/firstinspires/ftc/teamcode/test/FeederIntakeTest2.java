@@ -49,15 +49,29 @@ public class FeederIntakeTest2 extends GreenBotBaseOpMode {
     private static final double LAUNCHER_VELOCITY = 1140;
     private static boolean launcherOn = false;
 
+    // Picked during INIT. false (default): raw motors, no jam protection -- for measuring the
+    // currents to pick jamCurrent. true: the intake and feeder are jam-protected, exactly as in
+    // TeleOp and the autons -- for testing the protection once jamCurrent is set.
+    private boolean jamProtection = false;
+
     @Override
     public void runOpMode() {
         config();
 
         while(opModeInInit()) {
+            if (gamepad1.dpad_up) jamProtection = true;
+            if (gamepad1.dpad_down) jamProtection = false;
+            telemetry.addData("Mode", "%s   (D-pad up = PROTECTED, down = RAW)",
+                    jamProtection ? "PROTECTED (jam protection on)" : "RAW (no jam protection)");
+            if (jamProtection) {
+                telemetry.addData("Intake jamCurrent", "%.0f mA", intake.jamCurrent);
+                telemetry.addData("Feeder jamCurrent", "%.0f mA", feeder.jamCurrent);
+            }
+            telemetry.addLine();
             telemetry.addData("Feeder fwd", "B");
             telemetry.addData("Feeder rev", "X");
             telemetry.addData("Feeder stop", "A");
-            telemetry.addData("Feeder stop", "Y");
+            telemetry.addData("Feeder low power toggle", "Y   (D-pad L/R to adjust)");
             telemetry.addData("Shooter toggle", "Left Bumper");
             telemetry.addData("Intake toggle", "Right Bumper");
             telemetry.update();
@@ -102,14 +116,33 @@ public class FeederIntakeTest2 extends GreenBotBaseOpMode {
             feeder.setPower(feederOn ? (feederReversed ? -1 : 1) * feederPower : 0.0);
             intake.setPower(intakeOn ? INTAKE_POWER : 0.0);
 
+            if (jamProtection) {
+                // Same as TeleOp: checks both currents, backs out of jams, and adds an Intake
+                // and a Feeder line (state, power, current, jams) to telemetry.
+                updateMechanisms();
+                if (intake.isJammed()) {
+                    telemetry.addLine("INTAKE JAMMED - clear it, then R bumper off and on to retry");
+                }
+                if (feeder.isJammed()) {
+                    telemetry.addLine("FEEDER JAMMED - clear it, then A, then B or X to retry");
+                }
+                telemetry.addData("jamCurrent", "intake %.0f mA   feeder %.0f mA",
+                        intake.jamCurrent, feeder.jamCurrent);
+            }
+
+            telemetry.addData("Mode", jamProtection ? "PROTECTED" : "RAW");
             telemetry.addData("Feeder low power setting", feederLowPower);
             telemetry.addData("Feeder power", feederMotor.getPower());
             telemetry.addData("Feeder reversed", feederReversed);
             telemetry.addData("Intake on", intakeOn);
-            telemetry.addData("Intake current alert", intakeMotor.isOverCurrent());
-            telemetry.addData("Intake current level", intakeMotor.getCurrent(CurrentUnit.MILLIAMPS));
-            telemetry.addData("Intake current alert threshold", intakeMotor.getCurrentAlert(CurrentUnit.MILLIAMPS));
-            telemetry.addData("Feeder current level", feederMotor.getCurrent(CurrentUnit.MILLIAMPS));
+            if (!jamProtection) {
+                // Raw readings, for picking jamCurrent. (In PROTECTED mode the Intake and Feeder
+                // lines above show the current, so skip these extra hub reads.)
+                telemetry.addData("Intake current alert", intakeMotor.isOverCurrent());
+                telemetry.addData("Intake current level", intakeMotor.getCurrent(CurrentUnit.MILLIAMPS));
+                telemetry.addData("Intake current alert threshold", intakeMotor.getCurrentAlert(CurrentUnit.MILLIAMPS));
+                telemetry.addData("Feeder current level", feederMotor.getCurrent(CurrentUnit.MILLIAMPS));
+            }
             telemetry.addData("Launcher Velocity", launcher.getVelocity());
             telemetry.update();
         }
