@@ -26,8 +26,8 @@ public class S1270_G270_S1_S2_PR extends GreenBotBaseOpMode implements Locations
     // 0 = straight forward; change it if the hive isn't in the Limelight's view from there.
     static final int SHOOT1_TURRET_TICKS = 0;
 
-    static final double TURRET_TURN_TIMEOUT = 1.5; // seconds
-    static final double AIM_TIMEOUT = 1.5;        // seconds
+    static final double TURRET_TURN_TIMEOUT = 3.0; // seconds
+    static final double AIM_TIMEOUT = 3.0;        // seconds
     static final double LAUNCHER_TIMEOUT = 2.0;   // seconds
 
     @Override
@@ -116,6 +116,7 @@ public class S1270_G270_S1_S2_PR extends GreenBotBaseOpMode implements Locations
                 shoot(LAUNCHER_TIMEOUT);
             }
         }
+        drive.driveTo(POST_SHOOT2_X, POST_SHOOT2_Y, POST_SHOOT2_HEADING);
 
         intake.setPower(0);
 

@@ -20,6 +20,12 @@ public interface Locations {
     public static final double SHOOT1_Y = -18;
     public static final double SHOOT1_HEADING = 180;
 
+    // First stop of the right park from the S1 side: back down past the garden before crossing
+    // the field along y = -50.
+    public static final double POST_SHOOT1_X = 57.3;
+    public static final double POST_SHOOT1_Y = -50;
+    public static final double POST_SHOOT1_HEADING = -90;
+
     public static final double GARDEN_START_X = 50.6;
     public static final double GARDEN_START_Y = -64.6;
     public static final double GARDEN_START_HEADING = 0;
@@ -51,6 +57,10 @@ public interface Locations {
     public static final double SHOOT2_X = -57;
     public static final double SHOOT2_Y = -16;
     public static final double SHOOT2_HEADING = 0;
+
+    public static final double POST_SHOOT2_X = -52;
+    public static final double POST_SHOOT2_Y = -16;
+    public static final double POST_SHOOT2_HEADING = 0;
 
     public static final double LEFT_FLOWER_START_X = -45.0;
     public static final double LEFT_FLOWER_START_Y = -28.0;
