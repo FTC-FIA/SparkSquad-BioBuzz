@@ -81,36 +81,36 @@ public class S2_LF_S2_PR extends GreenBotBaseOpMode implements Locations {
             shoot(LAUNCHER_TIMEOUT);
 
             // if there's time, go get more pollen and shoot
-            if (timer.seconds() < ENOUGH_TIME_TO_SHOOT) {
-
-                // Harvest the left flower, intake running.
-                intake.setPower(INTAKE_POWER);
-                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
-                        FAST_DRIVE_POWER);
-                drive.showPose();
-
-                wedgeServo.setPosition(WEDGE_DOWN); // wedge down while driving into the flower
-                drive.driveTo(LEFT_FLOWER_END_X, LEFT_FLOWER_END_Y, LEFT_FLOWER_END_HEADING,
-                        SLOW_DRIVE_POWER);
-                drive.showPose();
-
-                sleep(1000);
-
-                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
-                        FAST_DRIVE_POWER);
-                drive.showPose();
-                wedgeServo.setPosition(WEDGE_UP);
-
-                // Back to SHOOT2. Keep the intake running on the way so balls finish coming in.
-                drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER);
-                drive.showPose();
-                intake.setPower(0);
-
-                // Only shoot if we can aim at the hive (same as the S1 auton's second shot).
-                if (aimFor(AIM_TIMEOUT)) {
-                    shoot(LAUNCHER_TIMEOUT);
-                }
-            }
+    //            if (timer.seconds() < ENOUGH_TIME_TO_SHOOT) {
+    //
+    //                // Harvest the left flower, intake running.
+    //                intake.setPower(INTAKE_POWER);
+    //                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
+    //                        FAST_DRIVE_POWER);
+    //                drive.showPose();
+    //
+    //                wedgeServo.setPosition(WEDGE_DOWN); // wedge down while driving into the flower
+    //                drive.driveTo(LEFT_FLOWER_END_X, LEFT_FLOWER_END_Y, LEFT_FLOWER_END_HEADING,
+    //                        SLOW_DRIVE_POWER);
+    //                drive.showPose();
+    //
+    //                pauseFor(1.0);   // not sleep(): sleep() would pause the intake's jam protection
+    //
+    //                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
+    //                        FAST_DRIVE_POWER);
+    //                drive.showPose();
+    //                wedgeServo.setPosition(WEDGE_UP);
+    //
+    //                // Back to SHOOT2. Keep the intake running on the way so balls finish coming in.
+    //                drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER);
+    //                drive.showPose();
+    //                intake.setPower(0);
+    //
+    //                // Only shoot if we can aim at the hive (same as the S1 auton's second shot).
+    //                if (aimFor(AIM_TIMEOUT)) {
+    //                    shoot(LAUNCHER_TIMEOUT);
+    //                }
+    //            }
         }
 
         // park

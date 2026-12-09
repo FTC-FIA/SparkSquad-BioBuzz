@@ -18,7 +18,7 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
 
     private final double INTAKE_POWER = 1.0;
     private final double FEEDER_POWER = 1.0;
-    private final double FEEDER_MIN_POWER = 0.1;
+    private final double FEEDER_MIN_POWER = 0.0;
 
     private final double DEFAULT_SPEED_FACTOR = 0.75;
     private final double SPEED_INCREMENT = 0.05;
@@ -31,8 +31,8 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
     private final double TURRET_ZERO_HOLD_TIME = 0.5;   // s Guide must be held before release zeroes
 
     private boolean intakeOn = true;
-    private boolean wasOnTarget = false;
     private boolean intakeReversed = false;
+    private double feederLatchedPower = 0.0;           // driver 2 B / X / A; stays until changed
     private boolean aligningTurret = false;            // driver 2 is holding Guide
     private final ElapsedTime alignTimer = new ElapsedTime();
 
@@ -51,6 +51,12 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             telemetry.addData("Alliance", aimer.isBlueAlliance() ? "BLUE" : "RED");
             helpMenu();
             telemetry.update();
+
+            // A press stays "was pressed" until it's checked, so throw away any presses of
+            // driver 2's feeder buttons during INIT -- they'd start the feeder at START.
+            gamepad2.aWasPressed();
+            gamepad2.bWasPressed();
+            gamepad2.xWasPressed();
         }
 
         waitForStart();
@@ -94,6 +100,16 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             intakePower = intakeReversed ? -intakePower : intakePower;
             intake.setPower(intakePower);
 
+
+            /////////////////////////
+            // driver intake burst
+            /////////////////////////
+//            if (gamepad1.y) {
+//                feeder.setPower(FEEDER_POWER);
+//            } else {
+//                feeder.setPower(FEEDER_MIN_POWER);
+//            }
+
             /////////////////////////
             // handle wedge - driver 1
             /////////////////////////
@@ -106,13 +122,36 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
 
             /////////////////////////
             // handle feeder - driver 2
+            // B forward, X reverse, A off: each stays on until another is pressed.
+            // Holding a bumper overrides that while it's held; letting go goes back to it.
             /////////////////////////
-            if (gamepad2.leftBumperWasPressed()) {
+            if (gamepad2.bWasPressed()) {
+                feederLatchedPower = FEEDER_POWER;
+            } else if (gamepad2.xWasPressed()) {
+                feederLatchedPower = -FEEDER_POWER;
+            } else if (gamepad2.aWasPressed()) {
+                feederLatchedPower = FEEDER_MIN_POWER;
+            }
+
+            if (gamepad2.left_bumper) {
                 feeder.setPower(FEEDER_POWER);
-            } else if (gamepad2.rightBumperWasPressed()) {
+            } else if (gamepad2.right_bumper) {
                 feeder.setPower(-FEEDER_POWER);
-            } else if (gamepad2.aWasPressed()){
-                feeder.setPower(FEEDER_MIN_POWER);
+            } else {
+                feeder.setPower(feederLatchedPower);
+            }
+
+            /////////////////////////
+            // jam protection - intake and feeder
+            // Backs a motor out if it stalls. If it keeps stalling, it gives up and leaves that
+            // motor off until the driver turns it off and on again.
+            /////////////////////////
+            updateMechanisms();
+            if (intake.isJammed()) {
+                telemetry.addLine("INTAKE JAMMED - clear it, then L bumper off and on to retry");
+            }
+            if (feeder.isJammed()) {
+                telemetry.addLine("FEEDER JAMMED - clear it, then let go of the bumper (or A, then B/X) to retry");
             }
 
             /////////////////////////
@@ -142,7 +181,6 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
                 aimer.stopTurret();
                 if (alignTimer.seconds() >= TURRET_ZERO_HOLD_TIME) {
                     aimer.resetTurretEncoder();
-                    gamepad2.rumble(500); // tell driver 2 it took
                 }
             } else if (gamepad2.dpad_left || gamepad2.dpad_right) {
                 aimer.moveTurret(gamepad2.dpad_right ? TURRET_NUDGE_POWER : -TURRET_NUDGE_POWER);
@@ -151,13 +189,6 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
             } else {
                 aimer.stopTurret();
             }
-
-            // Buzz driver 2's controller once when the turret first lines up.
-            boolean onTarget = aimer.isOnTarget();
-            if (onTarget && !wasOnTarget) {
-                gamepad2.rumble(200);
-            }
-            wasOnTarget = onTarget;
 
             /////////////////////////
             // handle launcher - driver 2
@@ -188,7 +219,6 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
                 launcher.showStatus();
                 aimer.showStatus();
                 drive.showPose();
-                telemetry.addData("Feeder power", feeder.getPower());
                 telemetry.addData("Drive speed", speedFactor);
             }
             telemetry.update();
@@ -215,8 +245,10 @@ public abstract class TeleOpMain extends GreenBotBaseOpMode {
         telemetry.addData("Y (Hold)", "Turret Auto-Aim");
         telemetry.addData("DPad L/R", "Turret L/R");
         telemetry.addData("Guide (Hold)", "Turret zero: DPad L/R to face fwd, release");
-        telemetry.addData("L Bumper", "Feeder SHOOT (Keep On)");
-        telemetry.addData("R Bumper", "Feeder REVERSE (Keep On)");
+        telemetry.addData("L Bumper (Hold)", "Feeder SHOOT");
+        telemetry.addData("R Bumper (Hold)", "Feeder REVERSE");
+        telemetry.addData("B", "Feeder SHOOT (Keep On)");
+        telemetry.addData("X", "Feeder REVERSE (Keep On)");
         telemetry.addData("A", "Feeder OFF");
         telemetry.addData("DPad Up/Down", "Launcher +/-10");
     }
