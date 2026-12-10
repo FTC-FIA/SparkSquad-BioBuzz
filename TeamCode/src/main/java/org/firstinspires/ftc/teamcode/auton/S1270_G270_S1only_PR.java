@@ -77,13 +77,13 @@ public class S1270_G270_S1only_PR extends GreenBotBaseOpMode implements Location
         drive.showPose();
 
         // scoop!
-        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 3.0 );
+        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 1.5 );
         drive.showPose();
 
         drive.driveTo(GARDEN_STRAFE_X, GARDEN_STRAFE_Y, GARDEN_STRAFE_H, SLOW_DRIVE_POWER, 0.5, 3.0 );
         drive.showPose();
 
-        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 3.0 );
+        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 1.5 );
         drive.showPose();
 
         // 3. Back to the start spot to shoot again.
@@ -93,7 +93,7 @@ public class S1270_G270_S1only_PR extends GreenBotBaseOpMode implements Location
         // Only if the hive is still up: if it has tipped, there are no tags to aim at, so
         // aimFor() gives up. The turret is still pointed where it was for the first shot, so
         // 1 second is normally plenty; raise it if it skips shots with the hive clearly up.
-        if (aimFor(1)) {
+        if (aimFor(AIM_TIMEOUT  )) {
             shoot(LAUNCHER_TIMEOUT);
         }
 

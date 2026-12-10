@@ -74,20 +74,20 @@ public class S1270_G270_S1_S2_PR extends GreenBotBaseOpMode implements Locations
         drive.showPose();
 
         // scoop!
-        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 3.0 );
+        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 1.5 );
         drive.showPose();
 
         drive.driveTo(GARDEN_STRAFE_X, GARDEN_STRAFE_Y, GARDEN_STRAFE_H, SLOW_DRIVE_POWER, 0.5, 3.0 );
         drive.showPose();
 
-        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 3.0 );
+        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 1.5 );
         drive.showPose();
 
         // drive to shoot1 270
         drive.driveTo(START1_270_X, START1_270_Y, START1_270_HEADING, FAST_DRIVE_POWER);
         drive.showPose();
 
-        if (aimFor(1)) {
+        if (aimFor(AIM_TIMEOUT)) {
             shoot(LAUNCHER_TIMEOUT);
 
             drive.driveTo(PASS_START_X, PASS_START_Y, PASS_START_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );

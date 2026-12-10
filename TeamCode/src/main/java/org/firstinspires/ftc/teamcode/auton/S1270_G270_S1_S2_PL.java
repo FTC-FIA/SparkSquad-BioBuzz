@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.auton;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -17,9 +18,9 @@ import org.firstinspires.ftc.teamcode.robot.Launcher;
  */
 @Autonomous(name = "Auton 1: S1270_G270_S1_S2_PL", group = "Auton")
 public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations {
-
+    static final double ENOUGH_TIME_TO_SHOOT = 8;
     static final double FAST_DRIVE_POWER = 1.0;
-    static final double SLOW_DRIVE_POWER = 0.3;
+    static final double SLOW_DRIVE_POWER = 0.65;
     static final double INTAKE_POWER = 1.0;
 
     // Where to point the turret at SHOOT1 before auto-aiming, in ticks from straight forward.
@@ -27,7 +28,7 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
     static final int SHOOT1_TURRET_TICKS = 0;
 
     static final double TURRET_TURN_TIMEOUT = 3.0; // seconds
-    static final double AIM_TIMEOUT = 3.0;        // seconds
+    static final double AIM_TIMEOUT = 1;        // seconds
     static final double LAUNCHER_TIMEOUT = 2.0;   // seconds
 
     @Override
@@ -54,7 +55,9 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
             telemetry.update();
         }
 
+        ElapsedTime timer = new ElapsedTime();
         waitForStart();
+        timer.reset();
 
         wedgeServo.setPosition(WEDGE_UP);
         aimer.start();
@@ -74,20 +77,20 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
         drive.showPose();
 
         // scoop!
-        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 3.0 );
+        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 1.5 );
         drive.showPose();
 
         drive.driveTo(GARDEN_STRAFE_X, GARDEN_STRAFE_Y, GARDEN_STRAFE_H, SLOW_DRIVE_POWER, 0.5, 3.0 );
         drive.showPose();
 
-        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 3.0 );
+        drive.driveTo(GARDEN_END_X_270, GARDEN_END_Y_270, GARDEN_END_HEADING_270, SLOW_DRIVE_POWER, 0.5, 1.5 );
         drive.showPose();
 
         // drive to shoot1 270
         drive.driveTo(START1_270_X, START1_270_Y, START1_270_HEADING, FAST_DRIVE_POWER);
         drive.showPose();
 
-        if (aimFor(1)) {
+        if (aimFor(AIM_TIMEOUT)) {
             shoot(LAUNCHER_TIMEOUT);
 
             drive.driveTo(PASS_START_X, PASS_START_Y, PASS_START_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
@@ -102,20 +105,22 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
             //shoot(LAUNCHER_TIMEOUT);
 
         } else { // drive to the other side and shoot
-            drive.driveTo(PASS_START_X, PASS_START_Y, PASS_START_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
+            drive.driveTo(PASS_START_X, PASS_START_Y, PASS_START_HEADING, FAST_DRIVE_POWER, 0.5, 3.0);
             drive.showPose();
 
-            drive.driveTo(PASS_END_X, PASS_END_Y, PASS_END_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
+            drive.driveTo(PASS_END_X, PASS_END_Y, PASS_END_HEADING, FAST_DRIVE_POWER, 0.5, 3.0);
             drive.showPose();
 
-            drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
+            drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER, 0.5, 3.0);
             turnTurretTo(0, TURRET_TURN_TIMEOUT);
             drive.showPose();
-
-            if (aimFor(AIM_TIMEOUT)) {
-                shoot(LAUNCHER_TIMEOUT);
+            if (timer.seconds() < ENOUGH_TIME_TO_SHOOT) {
+                if (aimFor(AIM_TIMEOUT)) {
+                    shoot(LAUNCHER_TIMEOUT);
+                }
             }
         }
+
 
         drive.driveTo(POST_SHOOT2_X, POST_SHOOT2_Y, POST_SHOOT2_HEADING);
 
