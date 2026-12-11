@@ -27,11 +27,11 @@ import org.firstinspires.ftc.teamcode.robot.Launcher;
 public class S1270_G270_S1only_PR extends GreenBotBaseOpMode implements Locations {
 
     static final double FAST_DRIVE_POWER = 1.0;
-    static final double SLOW_DRIVE_POWER = 0.3;
+    static final double SLOW_DRIVE_POWER = 0.65;
     static final double INTAKE_POWER = 1.0;
 
     static final double TURRET_TURN_TIMEOUT = 3.0; // seconds
-    static final double AIM_TIMEOUT = 3.0;        // seconds
+    static final double AIM_TIMEOUT = 1.0;          // seconds, for every aimFor() below
     static final double LAUNCHER_TIMEOUT = 2.0;   // seconds
 
     @Override
@@ -91,9 +91,10 @@ public class S1270_G270_S1only_PR extends GreenBotBaseOpMode implements Location
         drive.showPose();
 
         // Only if the hive is still up: if it has tipped, there are no tags to aim at, so
-        // aimFor() gives up. The turret is still pointed where it was for the first shot, so
-        // 1 second is normally plenty; raise it if it skips shots with the hive clearly up.
-        if (aimFor(AIM_TIMEOUT  )) {
+        // aimFor() gives up after AIM_TIMEOUT. The turret is still pointed where it was for the
+        // first shot, so that's normally plenty; raise AIM_TIMEOUT if it skips shots with the
+        // hive clearly up.
+        if (aimFor(AIM_TIMEOUT)) {
             shoot(LAUNCHER_TIMEOUT);
         }
 
