@@ -23,8 +23,8 @@ import org.firstinspires.ftc.teamcode.robot.Launcher;
  * the side, Aimer.TURRET_AUTON_START_TICKS). Press INIT, pick the alliance, check that
  * "Turret ticks" on the Driver Station matches the start position.
  */
-@Autonomous(name = "Playoff Auton 1: S1270_G270_S1only_PR", group = "Auton")
-public class S1270_G270_S1only_PR extends GreenBotBaseOpMode implements Locations {
+@Autonomous(name = "Shoot Right Only, Park Right", group = "Auton")
+public class ShootRightTwiceParkRight extends GreenBotBaseOpMode implements Locations {
 
     static final double FAST_DRIVE_POWER = 1.0;
     static final double SLOW_DRIVE_POWER = 0.65;

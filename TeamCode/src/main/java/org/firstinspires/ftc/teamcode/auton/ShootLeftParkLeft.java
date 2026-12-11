@@ -19,8 +19,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * Aimer.TURRET_AUTON_START_TICKS). Press INIT, pick the alliance, check that "Turret ticks" on
  * the Driver Station matches the start position.
  */
-@Autonomous(name = "Auton 2: S2_LF_S2_PL", group = "Auton")
-public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
+@Autonomous(name = "Shoot Left Park Left", group = "Auton")
+public class ShootLeftParkLeft extends GreenBotBaseOpMode implements Locations {
 
     static final double FAST_DRIVE_POWER = 1.0;
     static final double SLOW_DRIVE_POWER = 0.3;
