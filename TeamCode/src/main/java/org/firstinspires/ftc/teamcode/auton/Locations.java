@@ -54,7 +54,7 @@ public interface Locations {
     public static final double WAYPOINT1_Y = -37.0;
     public static final double WAYPOINT1_HEADING = 0;
 
-    public static final double SHOOT2_X = -57;
+    public static final double SHOOT2_X = -55;
     public static final double SHOOT2_Y = -16;
     public static final double SHOOT2_HEADING = 0;
 
