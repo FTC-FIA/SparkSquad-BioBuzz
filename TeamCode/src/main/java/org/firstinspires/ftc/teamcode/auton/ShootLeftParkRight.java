@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.auton;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -8,8 +9,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.base.GreenBotBaseOpMode;
 import org.firstinspires.ftc.teamcode.robot.Aimer;
 import org.firstinspires.ftc.teamcode.robot.Launcher;
-
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 /**
@@ -19,8 +18,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * Aimer.TURRET_AUTON_START_TICKS). Press INIT, pick the alliance, check that "Turret ticks" on
  * the Driver Station matches the start position.
  */
-@Autonomous(name = "Auton 2: S2_LF_S2_PL", group = "Auton")
-public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
+@Autonomous(name = "Shoot Left Park Right", group = "Auton")
+public class ShootLeftParkRight extends GreenBotBaseOpMode implements Locations {
 
     static final double FAST_DRIVE_POWER = 1.0;
     static final double SLOW_DRIVE_POWER = 0.3;
@@ -82,40 +81,41 @@ public class S2_LF_S2_PL extends GreenBotBaseOpMode implements Locations {
             shoot(LAUNCHER_TIMEOUT);
 
             // if there's time, go get more pollen and shoot
-//            if (timer.seconds() < ENOUGH_TIME_TO_SHOOT) {
-//
-//                // Harvest the left flower, intake running.
-//                intake.setPower(INTAKE_POWER);
-//                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
-//                        FAST_DRIVE_POWER);
-//                drive.showPose();
-//
-//                wedgeServo.setPosition(WEDGE_DOWN); // wedge down while driving into the flower
-//                drive.driveTo(LEFT_FLOWER_END_X, LEFT_FLOWER_END_Y, LEFT_FLOWER_END_HEADING,
-//                        SLOW_DRIVE_POWER);
-//                drive.showPose();
-//
-//                pauseFor(1.0);   // not sleep(): sleep() would pause the intake's jam protection
-//
-//                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
-//                        FAST_DRIVE_POWER);
-//                drive.showPose();
-//                wedgeServo.setPosition(WEDGE_UP);
-//
-//                // Back to SHOOT2. Keep the intake running on the way so balls finish coming in.
-//                drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER);
-//                drive.showPose();
-//                intake.setPower(0);
-//
-//                // Only shoot if we can aim at the hive (same as the S1 auton's second shot).
-//                if (aimFor(AIM_TIMEOUT)) {
-//                    shoot(LAUNCHER_TIMEOUT);
-//                }
-//            }
+    //            if (timer.seconds() < ENOUGH_TIME_TO_SHOOT) {
+    //
+    //                // Harvest the left flower, intake running.
+    //                intake.setPower(INTAKE_POWER);
+    //                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
+    //                        FAST_DRIVE_POWER);
+    //                drive.showPose();
+    //
+    //                wedgeServo.setPosition(WEDGE_DOWN); // wedge down while driving into the flower
+    //                drive.driveTo(LEFT_FLOWER_END_X, LEFT_FLOWER_END_Y, LEFT_FLOWER_END_HEADING,
+    //                        SLOW_DRIVE_POWER);
+    //                drive.showPose();
+    //
+    //                pauseFor(1.0);   // not sleep(): sleep() would pause the intake's jam protection
+    //
+    //                drive.driveTo(LEFT_FLOWER_START_X, LEFT_FLOWER_START_Y, LEFT_FLOWER_START_HEADING,
+    //                        FAST_DRIVE_POWER);
+    //                drive.showPose();
+    //                wedgeServo.setPosition(WEDGE_UP);
+    //
+    //                // Back to SHOOT2. Keep the intake running on the way so balls finish coming in.
+    //                drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER);
+    //                drive.showPose();
+    //                intake.setPower(0);
+    //
+    //                // Only shoot if we can aim at the hive (same as the S1 auton's second shot).
+    //                if (aimFor(AIM_TIMEOUT)) {
+    //                    shoot(LAUNCHER_TIMEOUT);
+    //                }
+    //            }
         }
 
         // park
-        drive.driveTo(PARK_LEFT_X, PARK_LEFT_Y, PARK_LEFT_HEADING, FAST_DRIVE_POWER);
+        drive.driveTo(PARK_RIGHT_START_X, PARK_RIGHT_START_Y, PARK_RIGHT_START_HEADING, FAST_DRIVE_POWER);
+        drive.driveTo(PARK_RIGHT_END_X, PARK_RIGHT_END_Y, PARK_RIGHT_END_HEADING, FAST_DRIVE_POWER);
 
         // Leave the turret facing straight forward: TeleOp zeroes the turret wherever it is.
         turnTurretTo(0, TURRET_TURN_TIMEOUT);

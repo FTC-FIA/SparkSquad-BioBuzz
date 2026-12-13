@@ -16,9 +16,9 @@ import org.firstinspires.ftc.teamcode.robot.Launcher;
  * Aimer.TURRET_AUTON_START_TICKS). Press INIT, pick the alliance, check that "Turret ticks" on
  * the Driver Station matches the start position.
  */
-@Autonomous(name = "Auton 1: S1270_G270_S1_S2_PL", group = "Auton")
-public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations {
-    static final double ENOUGH_TIME_TO_SHOOT = 8;
+@Autonomous(name = "Shoot Right and Left, Park Right", group = "Auton")
+public class ShootRightWithCrossParkRight extends GreenBotBaseOpMode implements Locations {
+
     static final double FAST_DRIVE_POWER = 1.0;
     static final double SLOW_DRIVE_POWER = 0.65;
     static final double INTAKE_POWER = 1.0;
@@ -28,8 +28,13 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
     static final int SHOOT1_TURRET_TICKS = 0;
 
     static final double TURRET_TURN_TIMEOUT = 3.0; // seconds
-    static final double AIM_TIMEOUT = 1;        // seconds
+    static final double AIM_TIMEOUT = 1.0;          // seconds, for every aimFor() below
     static final double LAUNCHER_TIMEOUT = 2.0;   // seconds
+
+    // The fallback shot from SHOOT2 only happens if at least MIN_TIME_LEFT_TO_SHOOT seconds of
+    // auton are left, so there's still time to aim, shoot and park afterwards.
+    static final double AUTON_TIME = 30.0;              // seconds
+    static final double MIN_TIME_LEFT_TO_SHOOT = 8.0;   // seconds
 
     @Override
     public void runOpMode() {
@@ -90,6 +95,7 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
         drive.driveTo(START1_270_X, START1_270_Y, START1_270_HEADING, FAST_DRIVE_POWER);
         drive.showPose();
 
+        // Shoot again from here if we can aim; if not, try from SHOOT2 on the other side.
         if (aimFor(AIM_TIMEOUT)) {
             shoot(LAUNCHER_TIMEOUT);
 
@@ -105,29 +111,30 @@ public class S1270_G270_S1_S2_PL extends GreenBotBaseOpMode implements Locations
             //shoot(LAUNCHER_TIMEOUT);
 
         } else { // drive to the other side and shoot
-            drive.driveTo(PASS_START_X, PASS_START_Y, PASS_START_HEADING, FAST_DRIVE_POWER, 0.5, 3.0);
+            drive.driveTo(PASS_START_X, PASS_START_Y, PASS_START_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
             drive.showPose();
 
-            drive.driveTo(PASS_END_X, PASS_END_Y, PASS_END_HEADING, FAST_DRIVE_POWER, 0.5, 3.0);
+            drive.driveTo(PASS_END_X, PASS_END_Y, PASS_END_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
             drive.showPose();
 
-            drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER, 0.5, 3.0);
+            drive.driveTo(SHOOT2_X, SHOOT2_Y, SHOOT2_HEADING, FAST_DRIVE_POWER, 0.5, 3.0 );
             turnTurretTo(0, TURRET_TURN_TIMEOUT);
             drive.showPose();
-            if (timer.seconds() < ENOUGH_TIME_TO_SHOOT) {
+
+            // Only if there's still time to aim, shoot and park.
+            if (AUTON_TIME - timer.seconds() >= MIN_TIME_LEFT_TO_SHOOT) {
                 if (aimFor(AIM_TIMEOUT)) {
                     shoot(LAUNCHER_TIMEOUT);
                 }
             }
         }
-
-
         drive.driveTo(POST_SHOOT2_X, POST_SHOOT2_Y, POST_SHOOT2_HEADING);
 
         intake.setPower(0);
 
         // park
-        drive.driveTo(PARK_LEFT_X, PARK_LEFT_Y, PARK_LEFT_HEADING, FAST_DRIVE_POWER);
+        drive.driveTo(PARK_RIGHT_START_X, PARK_RIGHT_START_Y, PARK_RIGHT_START_HEADING, FAST_DRIVE_POWER);
+        drive.driveTo(PARK_RIGHT_END_X, PARK_RIGHT_END_Y, PARK_RIGHT_END_HEADING, FAST_DRIVE_POWER);
 
         // Leave the turret facing straight forward: TeleOp zeroes the turret wherever it is.
         turnTurretTo(0, TURRET_TURN_TIMEOUT);

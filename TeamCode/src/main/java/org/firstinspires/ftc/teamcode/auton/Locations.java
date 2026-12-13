@@ -16,6 +16,10 @@ public interface Locations {
     public static final double START2_Y = -16;
     public static final double START2_HEADING = 0;
 
+    public static final double START3_X = 0;
+    public static final double START3_Y = -63;
+    public static final double START3_HEADING = 0;
+
     public static final double SHOOT1_X = 57.3; // 2" off the wall so the shooter doesn't rub
     public static final double SHOOT1_Y = -18;
     public static final double SHOOT1_HEADING = 180;
@@ -54,7 +58,7 @@ public interface Locations {
     public static final double WAYPOINT1_Y = -37.0;
     public static final double WAYPOINT1_HEADING = 0;
 
-    public static final double SHOOT2_X = -57;
+    public static final double SHOOT2_X = -55;
     public static final double SHOOT2_Y = -16;
     public static final double SHOOT2_HEADING = 0;
 
